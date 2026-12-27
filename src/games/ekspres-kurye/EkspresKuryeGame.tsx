@@ -1054,9 +1054,45 @@ export function EkspresKuryeGame({ onClose }: EkspresKuryeGameProps) {
     }
   };
 
+  const [pressedTouch, setPressedTouch] = useState({
+    left: false,
+    right: false,
+    up: false,
+    down: false,
+    nitro: false,
+  });
+
   const setTouchFlag = (key: keyof typeof inputRef.current, value: boolean) => {
     inputRef.current[key] = value;
+    setPressedTouch((prev) => (prev[key] === value ? prev : { ...prev, [key]: value }));
   };
+
+  const touchBtnHandlers = (key: keyof typeof inputRef.current) => ({
+    onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // ignore unsupported pointer capture
+      }
+      setTouchFlag(key, true);
+    },
+    onPointerUp: (e: React.PointerEvent<HTMLButtonElement>) => {
+      e.stopPropagation();
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // ignore
+      }
+      setTouchFlag(key, false);
+    },
+    onPointerCancel: () => setTouchFlag(key, false),
+    onLostPointerCapture: () => setTouchFlag(key, false),
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  });
 
   const enabledCount = Object.values(toggles).filter(Boolean).length;
 
@@ -1400,39 +1436,45 @@ export function EkspresKuryeGame({ onClose }: EkspresKuryeGameProps) {
         </div>
       )}
 
-      {/* Active Driving Controls (Explicit Manual GAZ / FREN / NİTRO — no auto-gas!) */}
+      {/* Active Driving Controls (Always-visible SOL / SAĞ arrows + Manual FREN / NİTRO / GAZ) */}
       {hud.phase === 'playing' && (
-        <div className="absolute bottom-0 left-0 right-0 z-20 p-3 sm:p-5 flex items-end justify-between gap-3 pointer-events-none">
+        <div className="absolute bottom-0 left-0 right-0 z-20 px-2.5 sm:px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-5 flex items-end justify-between gap-2 sm:gap-3 pointer-events-none">
           <div className="flex flex-col gap-2 pointer-events-auto">
-            <div className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-[rgba(11,13,16,0.78)] border border-white/15 flex items-baseline gap-1.5 sm:gap-2 self-start">
+            <div className="px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-2xl bg-[rgba(11,13,16,0.78)] border border-white/15 flex items-baseline gap-1.5 self-start">
               <span className="font-mono text-2xl sm:text-4xl font-bold leading-none text-white tabular-nums">
                 {hud.speedKmh}
               </span>
               <span className="text-[10px] sm:text-xs font-medium text-[#cbd5e1]">KM/S</span>
             </div>
 
-            <div className="flex sm:hidden items-center gap-1.5">
+            <div className="flex items-center gap-1.5 sm:gap-2" role="group" aria-label="Yön tuşları">
               <button
                 type="button"
                 aria-label="Sola dön"
-                onPointerDown={() => setTouchFlag('left', true)}
-                onPointerUp={() => setTouchFlag('left', false)}
-                onPointerLeave={() => setTouchFlag('left', false)}
-                onPointerCancel={() => setTouchFlag('left', false)}
-                className="w-13 h-13 rounded-2xl bg-[rgba(15,19,25,0.84)] active:bg-[#0f766e] border border-white/20 flex items-center justify-center text-white touch-none select-none"
+                aria-pressed={pressedTouch.left}
+                {...touchBtnHandlers('left')}
+                className={`w-[50px] h-[52px] sm:w-[62px] sm:h-[60px] rounded-2xl border flex flex-col items-center justify-center text-white cursor-pointer touch-none select-none transition-colors ${
+                  pressedTouch.left
+                    ? 'bg-[#0f766e] border-teal-200/70'
+                    : 'bg-[rgba(15,19,25,0.86)] border-white/25 hover:bg-[rgba(30,41,59,0.92)]'
+                }`}
               >
-                <ChevronLeft className="w-6 h-6" />
+                <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7" />
+                <span className="text-[9px] font-bold tracking-wide leading-none -mt-0.5 text-white/85">SOL</span>
               </button>
               <button
                 type="button"
                 aria-label="Sağa dön"
-                onPointerDown={() => setTouchFlag('right', true)}
-                onPointerUp={() => setTouchFlag('right', false)}
-                onPointerLeave={() => setTouchFlag('right', false)}
-                onPointerCancel={() => setTouchFlag('right', false)}
-                className="w-13 h-13 rounded-2xl bg-[rgba(15,19,25,0.84)] active:bg-[#0f766e] border border-white/20 flex items-center justify-center text-white touch-none select-none"
+                aria-pressed={pressedTouch.right}
+                {...touchBtnHandlers('right')}
+                className={`w-[50px] h-[52px] sm:w-[62px] sm:h-[60px] rounded-2xl border flex flex-col items-center justify-center text-white cursor-pointer touch-none select-none transition-colors ${
+                  pressedTouch.right
+                    ? 'bg-[#0f766e] border-teal-200/70'
+                    : 'bg-[rgba(15,19,25,0.86)] border-white/25 hover:bg-[rgba(30,41,59,0.92)]'
+                }`}
               >
-                <ChevronRight className="w-6 h-6" />
+                <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7" />
+                <span className="text-[9px] font-bold tracking-wide leading-none -mt-0.5 text-white/85">SAĞ</span>
               </button>
             </div>
           </div>
@@ -1445,7 +1487,7 @@ export function EkspresKuryeGame({ onClose }: EkspresKuryeGameProps) {
               </div>
             )}
 
-            <div className="w-36 sm:w-48 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[rgba(11,13,16,0.78)] border border-white/15 space-y-1.5">
+            <div className="w-36 sm:w-48 px-3 py-1.5 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[rgba(11,13,16,0.78)] border border-white/15 space-y-1.5">
               <div className="flex items-center justify-between text-[11px] sm:text-xs font-semibold">
                 <span className={hud.isBoosting ? 'text-[#fde68a]' : 'text-[#f2f4f7]'}>NİTRO</span>
                 <span className="font-mono text-[#cbd5e1] tabular-nums">{hud.nitro}%</span>
@@ -1467,23 +1509,23 @@ export function EkspresKuryeGame({ onClose }: EkspresKuryeGameProps) {
               <button
                 type="button"
                 aria-label="Fren"
-                onPointerDown={() => setTouchFlag('down', true)}
-                onPointerUp={() => setTouchFlag('down', false)}
-                onPointerLeave={() => setTouchFlag('down', false)}
-                onPointerCancel={() => setTouchFlag('down', false)}
-                className="min-h-[52px] px-3 sm:px-4 rounded-2xl bg-[rgba(127,29,29,0.88)] active:bg-[#dc2626] hover:bg-[rgba(185,28,28,0.92)] border border-red-300/30 font-display text-xs sm:text-sm font-bold text-red-50 transition-colors cursor-pointer touch-none select-none"
+                aria-pressed={pressedTouch.down}
+                {...touchBtnHandlers('down')}
+                className={`min-h-[52px] sm:min-h-[60px] px-2.5 sm:px-4 rounded-2xl border font-display text-[11px] sm:text-sm font-bold text-red-50 transition-colors cursor-pointer touch-none select-none ${
+                  pressedTouch.down
+                    ? 'bg-[#dc2626] border-red-200/70'
+                    : 'bg-[rgba(127,29,29,0.88)] hover:bg-[rgba(185,28,28,0.92)] border-red-300/30'
+                }`}
               >
                 FREN
               </button>
               <button
                 type="button"
                 aria-label="Nitro"
-                onPointerDown={() => setTouchFlag('nitro', true)}
-                onPointerUp={() => setTouchFlag('nitro', false)}
-                onPointerLeave={() => setTouchFlag('nitro', false)}
-                onPointerCancel={() => setTouchFlag('nitro', false)}
-                className={`min-h-[52px] px-2.5 sm:px-4 rounded-2xl border font-display text-xs sm:text-sm font-bold flex items-center gap-1 transition-colors cursor-pointer touch-none select-none ${
-                  hud.isBoosting
+                aria-pressed={pressedTouch.nitro}
+                {...touchBtnHandlers('nitro')}
+                className={`min-h-[52px] sm:min-h-[60px] px-2.5 sm:px-4 rounded-2xl border font-display text-[11px] sm:text-sm font-bold flex items-center gap-1 transition-colors cursor-pointer touch-none select-none ${
+                  hud.isBoosting || pressedTouch.nitro
                     ? 'bg-[#d97706] border-[#fef3c7] text-white'
                     : 'bg-[rgba(217,119,6,0.9)] border-white/25 text-white hover:bg-[#f59e0b]'
                 }`}
@@ -1494,11 +1536,13 @@ export function EkspresKuryeGame({ onClose }: EkspresKuryeGameProps) {
               <button
                 type="button"
                 aria-label="Gaz"
-                onPointerDown={() => setTouchFlag('up', true)}
-                onPointerUp={() => setTouchFlag('up', false)}
-                onPointerLeave={() => setTouchFlag('up', false)}
-                onPointerCancel={() => setTouchFlag('up', false)}
-                className="min-h-[52px] px-3.5 sm:px-5 rounded-2xl bg-[rgba(15,118,110,0.92)] active:bg-[#14b8a6] hover:bg-[rgba(13,148,136,0.95)] border border-teal-200/35 font-display text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer touch-none select-none"
+                aria-pressed={pressedTouch.up}
+                {...touchBtnHandlers('up')}
+                className={`min-h-[52px] sm:min-h-[60px] px-3 sm:px-5 rounded-2xl border font-display text-[11px] sm:text-sm font-bold text-white transition-colors cursor-pointer touch-none select-none ${
+                  pressedTouch.up
+                    ? 'bg-[#14b8a6] border-teal-100/80'
+                    : 'bg-[rgba(15,118,110,0.92)] hover:bg-[rgba(13,148,136,0.95)] border-teal-200/35'
+                }`}
               >
                 GAZ
               </button>
