@@ -91,9 +91,9 @@ export function createHighwayEnvironment(
     color: 0x3b2c32,
     metalness: 0.45,
     roughness: 0.14,
-    clearcoat: 0.9,
-    clearcoatRoughness: 0.1,
-    envMapIntensity: 1.4,
+    clearcoat: 0.75,
+    clearcoatRoughness: 0.16,
+    envMapIntensity: 0.82,
   });
   const seaMesh = new THREE.Mesh(seaGeo, seaMat);
   seaMesh.position.set(220, -6.5, -180);
@@ -138,9 +138,9 @@ export function createHighwayEnvironment(
   const fogMaterials: THREE.ShaderMaterial[] = [];
   const fogGeo = new THREE.PlaneGeometry(280, 54);
   const fogDefs = [
-    { x: -12, y: 20, z: -275, col: 0xd9a074, op: 0.24 },
-    { x: 18, y: 15, z: -215, col: 0xcf9468, op: 0.16 },
-    { x: -24, y: 24, z: -325, col: 0xc48778, op: 0.22 },
+    { x: -12, y: 20, z: -275, col: 0xa67858, op: 0.18 },
+    { x: 18, y: 15, z: -215, col: 0x9c6e50, op: 0.12 },
+    { x: -24, y: 24, z: -325, col: 0x94685c, op: 0.16 },
   ];
   for (const fd of fogDefs) {
     const fMat = new THREE.ShaderMaterial({
@@ -193,11 +193,11 @@ export function createHighwayEnvironment(
   });
   const wireMat = new THREE.LineBasicMaterial({ color: 0x1e1918, transparent: true, opacity: 0.8 });
   const redPostMat = new THREE.MeshStandardMaterial({
-    color: 0xff3028,
-    emissive: 0xff1e16,
-    emissiveIntensity: 1.8,
-    roughness: 0.25,
-    toneMapped: false,
+    color: 0xdc2626,
+    emissive: 0xb91c1c,
+    emissiveIntensity: 0.75,
+    roughness: 0.3,
+    toneMapped: true,
   });
   const chevronMat = new THREE.MeshBasicMaterial({ map: texPack.chevronTexture });
   const aoStripMat = new THREE.MeshBasicMaterial({

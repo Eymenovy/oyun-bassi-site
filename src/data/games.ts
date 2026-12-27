@@ -5,6 +5,7 @@ import coverOkul from '../assets/images/cover_okuldan_kacis_1798384694313.jpg';
 import coverKat74 from '../assets/images/cover_kat_74_1798384694035.jpg';
 import coverDoner from '../assets/images/cover_donerden_kacis_1798384695893.jpg';
 import coverCivcivTopu from '../assets/images/cover_civciv_topu_1798392337200.jpg';
+import coverEkspresKurye from '../assets/images/cover_ekspres_kurye_moto_1798404030455.jpg';
 import type { GameCategory, GameEntry } from '../types/game';
 
 export const GAME_CATEGORIES: GameCategory[] = [
@@ -225,5 +226,29 @@ export const INITIAL_GAMES: GameEntry[] = [
     ],
     requiredFiles: [],
     addedAt: 1735300800000,
+  },
+  {
+    id: 'ekspres-kurye',
+    slug: 'ekspres-kurye',
+    title: 'Ekspres Kurye 3D',
+    category: 'Yarış',
+    shortDesc: 'Çok evli yağmurlu sahil mahallesinde motorla kargo teslim et, 3D garajda motorunu geliştir.',
+    description:
+      'Yüksek poligonlu metalik vernikli kurye motosikletiyle 16+ evlik sıcak ışıklı sahil mahallesinde siparişleri kapılara ulaştır, kazandığın parayla kaliteli 3D garaj atölyesinde motorunu boya, jantlarını değiştir, kargo kutunu ve hız/nitro seviyelerini yükselt. Procedural noise ıslak asfalt, normal-mapped kayalar, parlak su birikintileri, yağmur halkaları, AO, yumuşak kademeli gölgeler, planar yansıma, hacimsel sis/duman, ısı kırılması, hareket bulanıklığı, dengeli bloom ve ACES Filmic içerir.',
+    coverImage: coverEkspresKurye,
+    featured: true,
+    isNew: true,
+    isBuiltIn: true,
+    orientation: 'landscape',
+    controls: ['W / S veya GAZ / FREN pedalları', 'A / D veya Ok Tuşları · Shift / Boşluk: Nitro', 'G: 3D Garaj · H: 16 Grafik Efekti'],
+    preservedFeatures: [
+      '16+ detaylı ev ve canlı 3D yön okuyla teslimat',
+      'Döner platformlu 3D Garaj: boya, jant, kargo kutusu ve yükseltme',
+      'Yüksek poligonlu metalik kurye motoru ve sürücü',
+      'Procedural Noise, Normal, Roughness, AO, Planar Reflection',
+      'Su simülasyonu, hacimsel sis/duman, ısı kırılması & Motion Blur',
+    ],
+    requiredFiles: [],
+    addedAt: 1735300900000,
   },
 ];

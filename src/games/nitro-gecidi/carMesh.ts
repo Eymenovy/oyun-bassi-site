@@ -36,17 +36,17 @@ const NITRO_FLAME_FRAG = `
     float flicker = 0.8 + 0.2 * sin(vUv.y * 26.0 - uTime * 72.0 + vUv.x * 10.0);
     float alpha = tipFade * flicker * uBoost;
 
-    vec3 whiteHot = vec3(3.2, 3.0, 2.6);
-    vec3 gold = vec3(2.4, 1.25, 0.18);
-    vec3 deepOrange = vec3(1.6, 0.34, 0.03);
+    vec3 whiteHot = vec3(1.65, 1.5, 1.25);
+    vec3 gold = vec3(1.25, 0.65, 0.12);
+    vec3 deepOrange = vec3(0.9, 0.22, 0.03);
 
     vec3 col;
     if (uCore > 0.5) {
       col = mix(gold, whiteHot, pow(1.0 - vUv.y, 0.65));
-      alpha *= 1.15;
+      alpha *= 0.85;
     } else {
       col = mix(deepOrange, gold, pow(1.0 - vUv.y, 1.05));
-      alpha *= 0.82;
+      alpha *= 0.62;
     }
 
     gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
@@ -432,15 +432,18 @@ export function createHypercar(opts: HypercarOptions): HypercarRig {
   const detailTex = createCarDetailTextures();
   disposables.push(detailTex);
 
-  // Deep automotive metallic clearcoat paint
+  // Deep 3D volumetric iridescent metallic clearcoat paint
   const bodyPaintMat = new THREE.MeshPhysicalMaterial({
     color: opts.paintColor,
-    metalness: 0.84,
-    roughness: 0.2,
+    metalness: 0.88,
+    roughness: 0.16,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.04,
+    clearcoatRoughness: 0.03,
+    iridescence: 0.5,
+    iridescenceIOR: 1.46,
+    iridescenceThicknessRange: [180, 420],
     reflectivity: 1.0,
-    envMapIntensity: 1.65,
+    envMapIntensity: 1.8,
     side: THREE.DoubleSide,
   });
 
@@ -519,19 +522,19 @@ export function createHypercar(opts: HypercarOptions): HypercarRig {
   });
 
   const brakeLightMat = new THREE.MeshStandardMaterial({
-    color: 0xff1622,
-    emissive: 0xff0d18,
-    emissiveIntensity: 3.4,
-    roughness: 0.18,
-    toneMapped: false,
+    color: 0xd92630,
+    emissive: 0xcc1822,
+    emissiveIntensity: 1.25,
+    roughness: 0.22,
+    toneMapped: true,
   });
 
   const headLightMat = new THREE.MeshStandardMaterial({
-    color: 0xfff5e0,
-    emissive: 0xffe4ad,
-    emissiveIntensity: 2.2,
-    roughness: 0.15,
-    toneMapped: false,
+    color: 0xf5ebd6,
+    emissive: 0xebd09a,
+    emissiveIntensity: 0.9,
+    roughness: 0.18,
+    toneMapped: true,
   });
 
   disposables.push(
@@ -850,7 +853,7 @@ export function createHypercar(opts: HypercarOptions): HypercarRig {
         depthWrite: false,
         blending: THREE.AdditiveBlending,
         side: THREE.DoubleSide,
-        toneMapped: false,
+        toneMapped: true,
       });
       const coreMat = outerMat.clone();
       coreMat.uniforms = {
@@ -872,8 +875,8 @@ export function createHypercar(opts: HypercarOptions): HypercarRig {
   }
   root.add(flameGroup);
 
-  // Dynamic orange exhaust bounce light onto wet asphalt
-  const nitroLight = new THREE.PointLight(0xff7b28, 0, 14, 1.8);
+  // Soft warm exhaust bounce light onto wet asphalt
+  const nitroLight = new THREE.PointLight(0xe5752a, 0, 10, 2.0);
   nitroLight.position.set(0, 0.52, 3.0);
   root.add(nitroLight);
 

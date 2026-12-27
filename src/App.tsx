@@ -47,6 +47,7 @@ import { Kat74Game } from './games/kat-74/Kat74Game';
 import { DonerdenKacGame } from './games/donerden-kac/DonerdenKacGame';
 import { ZirveGame } from './games/zirve/ZirveGame';
 import { CivcivTopuGame } from './games/civciv-topu/CivcivTopuGame';
+import { EkspresKuryeGame } from './games/ekspres-kurye/EkspresKuryeGame';
 
 type ActiveSection = 'home' | 'favorites' | 'recent';
 
@@ -70,6 +71,7 @@ export default function App() {
 
   const otherGames = useMemo(() => {
     const preferredOrder = [
+      'ekspres-kurye',
       'civciv-topu',
       'zirve',
       'donerden-kac',
@@ -86,6 +88,7 @@ export default function App() {
 
   const heroSlides = useMemo(() => {
     const slideIds = [
+      'ekspres-kurye',
       'nitro-gecidi',
       'donerden-kac',
       'dolapta-esnaf',
@@ -228,8 +231,8 @@ export default function App() {
     <div className="min-h-dvh text-[#1f242d] flex flex-col">
       {/* Crisp White Header with Chick Logo */}
       <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b-2 border-[#f3e5ba]">
-        <div className="max-w-[1220px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4 sm:gap-8">
-          <div className="flex items-center gap-6 lg:gap-10 h-full min-w-0">
+        <div className="max-w-[1220px] mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-2.5 sm:gap-6">
+          <div className="flex items-center gap-4 lg:gap-10 h-full shrink-0">
             <a
               href="#top"
               onClick={(e) => {
@@ -237,10 +240,10 @@ export default function App() {
                 setSearchQuery('');
                 switchTab('home');
               }}
-              className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#facc15] rounded-xl"
+              className="flex items-center gap-1.5 sm:gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#facc15] rounded-xl"
             >
-              <BrandLogoMark className="w-9 h-9 shrink-0" />
-              <span className="font-display text-lg font-extrabold tracking-tight text-[#111827]">
+              <BrandLogoMark className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
+              <span className="font-display text-[15px] sm:text-lg font-extrabold tracking-tight text-[#111827]">
                 Oyun<span className="text-[#d97706]">Bassı</span>
               </span>
             </a>
@@ -290,8 +293,8 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="relative w-full max-w-[230px] sm:max-w-[270px]">
-            <Search className="w-4 h-4 text-[#94a3b8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="relative flex-1 min-w-0 max-w-[168px] sm:max-w-[260px]">
+            <Search className="w-4 h-4 text-[#94a3b8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               ref={searchInputRef}
               type="search"
@@ -302,7 +305,7 @@ export default function App() {
               }}
               placeholder="Oyun ara..."
               aria-label="Oyun ara"
-              className="w-full h-10 pl-10 pr-9 rounded-xl bg-[#fffdf5] border-2 border-[#f2e4b8] text-sm text-[#1f242d] placeholder:text-[#94a3b8] focus:outline-none focus:border-[#facc15] transition-colors"
+              className="w-full h-9 sm:h-10 pl-9 pr-8 rounded-xl bg-[#fffdf5] border-2 border-[#f2e4b8] text-xs sm:text-sm text-[#1f242d] placeholder:text-[#94a3b8] focus:outline-none focus:border-[#facc15] transition-colors"
             />
             {searchQuery ? (
               <button
@@ -656,6 +659,9 @@ export default function App() {
       )}
       {activeBuiltInId === 'civciv-topu' && (
         <CivcivTopuGame onClose={() => setActiveBuiltInId(null)} />
+      )}
+      {activeBuiltInId === 'ekspres-kurye' && (
+        <EkspresKuryeGame onClose={() => setActiveBuiltInId(null)} />
       )}
     </div>
   );

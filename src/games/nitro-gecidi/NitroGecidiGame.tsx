@@ -220,7 +220,7 @@ export function NitroGecidiGame({ onClose }: NitroGecidiGameProps) {
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.94;
+    renderer.toneMappingExposure = 0.76;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
@@ -234,8 +234,8 @@ export function NitroGecidiGame({ onClose }: NitroGecidiGameProps) {
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xc98a5b);
-    const horizonFog = new THREE.FogExp2(0xc98a5b, 0.0029);
+    scene.background = new THREE.Color(0x9c6b4d);
+    const horizonFog = new THREE.FogExp2(0x9c6b4d, 0.0029);
     scene.fog = horizonFog;
 
     // Main chase camera & mirrored planar reflection camera
@@ -260,7 +260,7 @@ export function NitroGecidiGame({ onClose }: NitroGecidiGameProps) {
 
     // Warm low-horizon sun lighting rig positioned slightly off-center so road & traffic stay crystal clear
     const sunDir = new THREE.Vector3(0.24, 0.21, -1).normalize();
-    const sunLight = new THREE.DirectionalLight(0xffb470, 2.25);
+    const sunLight = new THREE.DirectionalLight(0xf5a664, 1.35);
     sunLight.position.copy(sunDir).multiplyScalar(120);
     sunLight.castShadow = !isSoftwareGl;
     sunLight.shadow.mapSize.width = 1024;
@@ -276,11 +276,11 @@ export function NitroGecidiGame({ onClose }: NitroGecidiGameProps) {
     sunLight.shadow.normalBias = 0.025;
     scene.add(sunLight);
 
-    const hemiLight = new THREE.HemisphereLight(0xd99ab2, 0x3b2c2a, 1.35);
+    const hemiLight = new THREE.HemisphereLight(0xc28a9e, 0x2f2322, 0.95);
     scene.add(hemiLight);
 
     // Subtle rim light from behind-left to carve the cobalt fenders
-    const rimLight = new THREE.DirectionalLight(0xff9a62, 0.85);
+    const rimLight = new THREE.DirectionalLight(0xe58a54, 0.55);
     rimLight.position.set(-14, 10, 18);
     scene.add(rimLight);
 
@@ -328,9 +328,9 @@ export function NitroGecidiGame({ onClose }: NitroGecidiGameProps) {
     const renderPass = new RenderPass(scene, camera);
     const bloomPass = new UnrealBloomPass(
       new THREE.Vector2(width, height),
-      0.38, // focused glow strictly on white-hot nitro core & taillights
-      0.34,
-      1.35  // high HDR threshold so sunset sky and road never wash out!
+      0.16, // subtle focused glow strictly on bright nitro core & taillights
+      0.26,
+      1.65  // high HDR threshold so sunset sky and road stay soft on the eyes
     );
     const motionBlurPass = new ShaderPass(MOTION_BLUR_SHADER);
     motionBlurPass.uniforms.uCenter.value = new THREE.Vector2(0.5, 0.28);
@@ -379,7 +379,7 @@ export function NitroGecidiGame({ onClose }: NitroGecidiGameProps) {
 
     const resetRace = (newPhase: HudSnapshot['phase']) => {
       phaseRef.current = newPhase;
-      state.speedMs = newPhase === 'playing' ? 32 : 45;
+      state.speedMs = newPhase === 'playing' ? 0 : 45;
       state.carX = 0;
       state.carVx = 0;
       state.curve = 0;
@@ -508,13 +508,15 @@ export function NitroGecidiGame({ onClose }: NitroGecidiGameProps) {
         }
         state.boostLevel = THREE.MathUtils.damp(state.boostLevel, isBoosting ? 1.0 : 0.0, 9.0, dt);
 
-        // Longitudinal speed & nitro acceleration physics
-        const topSpeed = isBoosting ? 98 : inp.down ? 18 : inp.up ? 72 : 56;
-        const accelRate = isBoosting ? 2.8 : inp.down ? 3.5 : inp.up ? 1.55 : 0.72;
+        // Manual throttle & brake physics (no auto-gas!)
+        const topSpeed = isBoosting ? 98 : inp.down ? 0 : inp.up ? 72 : 0;
+        const accelRate = isBoosting ? 2.8 : inp.down ? 3.8 : inp.up ? 1.65 : 0.55;
         state.speedMs = THREE.MathUtils.damp(state.speedMs, topSpeed, accelRate, dt);
+        if (!isBoosting && !inp.up && state.speedMs < 0.15) state.speedMs = 0;
 
-        // Lateral steering physics + gentle road curve centrifugal pull
-        const targetVx = steerInput * 10.5 - state.curve * (state.speedMs * 0.025);
+        // Lateral steering physics + gentle road curve centrifugal pull when moving
+        const steeringScale = Math.min(1, state.speedMs / 10);
+        const targetVx = steerInput * 10.5 * steeringScale - state.curve * (state.speedMs * 0.025);
         state.carVx = THREE.MathUtils.damp(state.carVx, targetVx, 8.5, dt);
         state.carX += state.carVx * dt;
 
@@ -586,7 +588,8 @@ export function NitroGecidiGame({ onClose }: NitroGecidiGameProps) {
         0.92 + state.boostLevel * 0.28,
         0.65 + state.boostLevel * (0.9 + Math.sin(state.timeSec * 46) * 0.14)
       );
-      playerCar.nitroLight.intensity = state.boostLevel * (fx.emissiveBloom ? 14 : 7);
+      playerCar.nitroLight.intensity = state.boostLevel * (fx.emissiveBloom ? 4.5 : 2.5);
+      playerCar.brakeLightMat.emissiveIntensity = isPlaying && inputRef.current.down ? 1.85 : 1.05;
 
       // Update live toggles on car & environment materials
       playerCar.bodyPaintMat.clearcoat = fx.clearcoat ? 1.0 : 0.0;
@@ -709,7 +712,7 @@ export function NitroGecidiGame({ onClose }: NitroGecidiGameProps) {
       // Update post-processing passes & render frame
       if (composer) {
         bloomPass.enabled = fx.emissiveBloom && pName !== 'low';
-        bloomPass.strength = 0.28 + state.boostLevel * 0.24;
+        bloomPass.strength = 0.11 + state.boostLevel * 0.09;
         const speedBlur = Math.max(0, (state.speedMs - 38) / 90) * 0.022 + state.boostLevel * 0.038;
         motionBlurPass.enabled = fx.motionBlur && pName !== 'low';
         motionBlurPass.uniforms.uStrength.value = speedBlur;
@@ -940,7 +943,7 @@ export function NitroGecidiGame({ onClose }: NitroGecidiGameProps) {
               Nitro Geçidi
             </h1>
             <p className="text-xs sm:text-sm text-[#f7e3d4] max-w-md mx-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)]">
-              W/A/S/D veya ok tuşlarıyla sür · Shift / Boşluk ile nitro yak
+              W/S veya GAZ/FREN ile hızlan · A/D ile dön · Shift / Boşluk ile nitro
             </p>
           </div>
 
@@ -1023,15 +1026,15 @@ export function NitroGecidiGame({ onClose }: NitroGecidiGameProps) {
       {hud.phase === 'playing' && (
         <div className="absolute bottom-0 left-0 right-0 z-20 p-3 sm:p-5 flex items-end justify-between gap-3 pointer-events-none">
           {/* Left: Touch steering pads on mobile + Speedometer */}
-          <div className="flex flex-col gap-2.5 pointer-events-auto">
-            <div className="px-4 py-2.5 rounded-2xl bg-[rgba(11,13,16,0.78)] border border-white/15 flex items-baseline gap-2">
-              <span className="font-mono text-3xl sm:text-4xl font-bold leading-none text-white tabular-nums">
+          <div className="flex flex-col gap-2 pointer-events-auto">
+            <div className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-[rgba(11,13,16,0.78)] border border-white/15 flex items-baseline gap-1.5 sm:gap-2 self-start">
+              <span className="font-mono text-2xl sm:text-4xl font-bold leading-none text-white tabular-nums">
                 {hud.speedKmh}
               </span>
-              <span className="text-xs font-medium text-[#cbd5e1]">KM/S</span>
+              <span className="text-[10px] sm:text-xs font-medium text-[#cbd5e1]">KM/S</span>
             </div>
 
-            <div className="flex sm:hidden items-center gap-2">
+            <div className="flex sm:hidden items-center gap-1.5">
               <button
                 type="button"
                 aria-label="Sola dön"
@@ -1039,9 +1042,9 @@ export function NitroGecidiGame({ onClose }: NitroGecidiGameProps) {
                 onPointerUp={() => setTouchFlag('left', false)}
                 onPointerLeave={() => setTouchFlag('left', false)}
                 onPointerCancel={() => setTouchFlag('left', false)}
-                className="w-16 h-14 rounded-2xl bg-[rgba(15,19,25,0.82)] active:bg-[#ff5c28] border border-white/20 flex items-center justify-center text-white"
+                className="w-13 h-13 rounded-2xl bg-[rgba(15,19,25,0.84)] active:bg-[#ff5c28] border border-white/20 flex items-center justify-center text-white touch-none select-none"
               >
-                <ChevronLeft className="w-7 h-7" />
+                <ChevronLeft className="w-6 h-6" />
               </button>
               <button
                 type="button"
@@ -1050,48 +1053,75 @@ export function NitroGecidiGame({ onClose }: NitroGecidiGameProps) {
                 onPointerUp={() => setTouchFlag('right', false)}
                 onPointerLeave={() => setTouchFlag('right', false)}
                 onPointerCancel={() => setTouchFlag('right', false)}
-                className="w-16 h-14 rounded-2xl bg-[rgba(15,19,25,0.82)] active:bg-[#ff5c28] border border-white/20 flex items-center justify-center text-white"
+                className="w-13 h-13 rounded-2xl bg-[rgba(15,19,25,0.84)] active:bg-[#ff5c28] border border-white/20 flex items-center justify-center text-white touch-none select-none"
               >
-                <ChevronRight className="w-7 h-7" />
+                <ChevronRight className="w-6 h-6" />
               </button>
             </div>
           </div>
 
-          {/* Right: Nitro Gauge & Touch Boost Trigger */}
-          <div className="flex flex-col items-end gap-2.5 pointer-events-auto">
-            <div className="w-40 sm:w-48 px-3.5 py-2.5 rounded-2xl bg-[rgba(11,13,16,0.78)] border border-white/15 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold">
+          {/* Right: Nitro Gauge + Brake / Nitro / Gas Touch Pedals */}
+          <div className="flex flex-col items-end gap-2 pointer-events-auto">
+            <div className="w-36 sm:w-48 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[rgba(11,13,16,0.78)] border border-white/15 space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] sm:text-xs font-semibold">
                 <span className={hud.isBoosting ? 'text-[#ffd08a]' : 'text-[#f2f4f7]'}>NİTRO</span>
                 <span className="font-mono text-[#cbd5e1] tabular-nums">{hud.nitro}%</span>
               </div>
-              <div className="h-2.5 w-full rounded-full bg-white/15 overflow-hidden">
+              <div className="h-2 sm:h-2.5 w-full rounded-full bg-white/15 overflow-hidden">
                 <div
                   className="h-full rounded-full transition-[width] duration-75"
                   style={{
                     width: `${hud.nitro}%`,
                     background: hud.isBoosting
-                      ? 'linear-gradient(90deg, #ff5c28, #fff1c2)'
-                      : 'linear-gradient(90deg, #ff5c28, #ff9d42)',
+                      ? 'linear-gradient(90deg, #ff5c28, #ffd99a)'
+                      : 'linear-gradient(90deg, #ff5c28, #e0863a)',
                   }}
                 />
               </div>
             </div>
 
-            <button
-              type="button"
-              onPointerDown={() => setTouchFlag('nitro', true)}
-              onPointerUp={() => setTouchFlag('nitro', false)}
-              onPointerLeave={() => setTouchFlag('nitro', false)}
-              onPointerCancel={() => setTouchFlag('nitro', false)}
-              className={`min-h-[52px] px-6 rounded-2xl border font-display text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer ${
-                hud.isBoosting
-                  ? 'bg-[#ff7a28] border-[#fff0c2] text-white'
-                  : 'bg-[rgba(255,92,40,0.9)] border-white/25 text-white hover:bg-[#ff7347]'
-              }`}
-            >
-              <Flame className="w-4 h-4" fill="currentColor" />
-              NİTRO
-            </button>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                aria-label="Fren"
+                onPointerDown={() => setTouchFlag('down', true)}
+                onPointerUp={() => setTouchFlag('down', false)}
+                onPointerLeave={() => setTouchFlag('down', false)}
+                onPointerCancel={() => setTouchFlag('down', false)}
+                className="min-h-[52px] px-3 sm:px-4 rounded-2xl bg-[rgba(127,29,29,0.88)] active:bg-[#dc2626] hover:bg-[rgba(185,28,28,0.92)] border border-red-300/30 font-display text-xs sm:text-sm font-bold text-red-50 transition-colors cursor-pointer touch-none select-none"
+              >
+                FREN
+              </button>
+
+              <button
+                type="button"
+                aria-label="Nitro"
+                onPointerDown={() => setTouchFlag('nitro', true)}
+                onPointerUp={() => setTouchFlag('nitro', false)}
+                onPointerLeave={() => setTouchFlag('nitro', false)}
+                onPointerCancel={() => setTouchFlag('nitro', false)}
+                className={`min-h-[52px] px-2.5 sm:px-4 rounded-2xl border font-display text-xs sm:text-sm font-bold flex items-center gap-1 transition-colors cursor-pointer touch-none select-none ${
+                  hud.isBoosting
+                    ? 'bg-[#e06a1e] border-[#ffd99a] text-white'
+                    : 'bg-[rgba(230,82,34,0.9)] border-white/25 text-white hover:bg-[#ff6d3d]'
+                }`}
+              >
+                <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="currentColor" />
+                <span>NİTRO</span>
+              </button>
+
+              <button
+                type="button"
+                aria-label="Gaz"
+                onPointerDown={() => setTouchFlag('up', true)}
+                onPointerUp={() => setTouchFlag('up', false)}
+                onPointerLeave={() => setTouchFlag('up', false)}
+                onPointerCancel={() => setTouchFlag('up', false)}
+                className="min-h-[52px] px-3.5 sm:px-5 rounded-2xl bg-[rgba(21,128,61,0.92)] active:bg-[#16a34a] hover:bg-[rgba(22,163,74,0.95)] border border-emerald-200/35 font-display text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer touch-none select-none"
+              >
+                GAZ
+              </button>
+            </div>
           </div>
         </div>
       )}
