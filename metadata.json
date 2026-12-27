@@ -1,0 +1,6 @@
+{
+  "name": "Oyun Bassı",
+  "description": "Orijinal HTML5 ve WebGL oyunlarını tek çatı altında toplayan modern, hızlı ve mobil uyumlu oyun platformu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

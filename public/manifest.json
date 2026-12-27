@@ -1,0 +1,19 @@
+{
+  "name": "Oyun Bassı",
+  "short_name": "Oyun Bassı",
+  "description": "Modern, hızlı ve mobil uyumlu oyun platformu.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0d10",
+  "theme_color": "#ff5c28",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

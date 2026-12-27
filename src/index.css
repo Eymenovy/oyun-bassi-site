@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #fffdf5;
+    color: #1f242d;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  body {
+    overflow-x: hidden;
+    min-height: 100dvh;
+    background-image:
+      radial-gradient(#fde68a 1.25px, transparent 1.25px),
+      radial-gradient(#fef3c7 1.25px, #fffdf5 1.25px);
+    background-size: 42px 42px;
+    background-position: 0 0, 21px 21px;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+@keyframes chickBob {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-2deg);
+  }
+}
+
+@keyframes chickWiggle {
+  0%, 100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+.chick-bob {
+  animation: chickBob 3.4s ease-in-out infinite;
+}
+
+.chick-wiggle {
+  animation: chickWiggle 4.2s ease-in-out infinite;
+}
+
+/* Soft sunny scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #fff9e6;
+}
+::-webkit-scrollbar-thumb {
+  background: #e9d28a;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #eab308;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .chick-bob,
+  .chick-wiggle {
+    animation: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Safe area padding for mobile bottom navigation / fullscreen player */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
