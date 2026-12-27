@@ -46,6 +46,7 @@ import { OkuldanKacisGame } from './games/okuldan-kacis/OkuldanKacisGame';
 import { Kat74Game } from './games/kat-74/Kat74Game';
 import { DonerdenKacGame } from './games/donerden-kac/DonerdenKacGame';
 import { ZirveGame } from './games/zirve/ZirveGame';
+import { CivcivTopuGame } from './games/civciv-topu/CivcivTopuGame';
 
 type ActiveSection = 'home' | 'favorites' | 'recent';
 
@@ -69,6 +70,7 @@ export default function App() {
 
   const otherGames = useMemo(() => {
     const preferredOrder = [
+      'civciv-topu',
       'zirve',
       'donerden-kac',
       'kat-74',
@@ -651,6 +653,9 @@ export default function App() {
       )}
       {activeBuiltInId === 'zirve' && (
         <ZirveGame onClose={() => setActiveBuiltInId(null)} />
+      )}
+      {activeBuiltInId === 'civciv-topu' && (
+        <CivcivTopuGame onClose={() => setActiveBuiltInId(null)} />
       )}
     </div>
   );

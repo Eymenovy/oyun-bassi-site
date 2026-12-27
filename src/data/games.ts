@@ -4,6 +4,7 @@ import coverMarket from '../assets/images/cover_market_patronu_1798384693689.jpg
 import coverOkul from '../assets/images/cover_okuldan_kacis_1798384694313.jpg';
 import coverKat74 from '../assets/images/cover_kat_74_1798384694035.jpg';
 import coverDoner from '../assets/images/cover_donerden_kacis_1798384695893.jpg';
+import coverCivcivTopu from '../assets/images/cover_civciv_topu_1798392337200.jpg';
 import type { GameCategory, GameEntry } from '../types/game';
 
 export const GAME_CATEGORIES: GameCategory[] = [
@@ -202,5 +203,30 @@ export const INITIAL_GAMES: GameEntry[] = [
     ],
     staticPath: './games/zirve/index.html',
     addedAt: 1735300100000,
+  },
+  {
+    id: 'civciv-topu',
+    slug: 'civciv-topu',
+    title: 'Civciv Topu',
+    category: 'Aksiyon',
+    shortDesc: 'Gözlüklü civcivi fırlat, renkli tuğlaları kır ve altın yumurta güçlerini yakala.',
+    description:
+      'Güneşli çayırların üzerinde geçen neşeli tuğla kırma oyunu. Aviator gözlüklü civcivi ahşap sepetinle yönlendir, 6 farklı bölümdeki renkli blokları parçala ve altın yumurtalardan düşen 3x Çoklu Civciv, Geniş Sepet, Altın Alev ve Ekstra Can güçlerini topla.',
+    coverImage: coverCivcivTopu,
+    featured: true,
+    isNew: true,
+    isBuiltIn: true,
+    orientation: 'any',
+    controls: ['Fare veya Parmağını Sürükle', 'A / D veya Ok Tuşları · Boşluk: Fırlat'],
+    preservedFeatures: [
+      '6 farklı bölüm ve artan hız dengesi',
+      'Altın yumurta güçlendirmeleri ve kombo',
+      'En yüksek skor ve bölüm kaydı (LocalStorage)',
+    ],
+    requiredFiles: [
+      { name: 'index.html', role: 'Oyun HTML giriş dosyası', pattern: '.html' },
+    ],
+    staticPath: './games/civciv-topu/index.html',
+    addedAt: 1735300800000,
   },
 ];
