@@ -223,10 +223,7 @@ export const INITIAL_GAMES: GameEntry[] = [
       'Altın yumurta güçlendirmeleri ve kombo',
       'En yüksek skor ve bölüm kaydı (LocalStorage)',
     ],
-    requiredFiles: [
-      { name: 'index.html', role: 'Oyun HTML giriş dosyası', pattern: '.html' },
-    ],
-    staticPath: './games/civciv-topu/index.html',
+    requiredFiles: [],
     addedAt: 1735300800000,
   },
 ];
